@@ -142,6 +142,9 @@ button:disabled { opacity:.65; cursor:default; }
 .carnet-table .ok { color:var(--green); font-weight:800; }
 .carnet-table .bad { color:#b0521f; font-weight:700; }
 .carnet-note { margin-top:8px; font-size:12px; color:var(--muted); line-height:1.5; }
+.read-notice { margin:18px 0 0; padding:12px 14px; border-radius:12px; background:#fff6ec; border:1px solid #f0d9bd; color:#7a4a17; font-size:14px; line-height:1.5; font-weight:600; }
+.fiche-btn.toread, .fiche-btn.toread:disabled { background:#fff6ec; color:#9a5c20; border:1px solid #f0d9bd; font-weight:700; }
+.success-actions button:disabled { opacity:.45; }
 .footer-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 .reset-confirm { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:12px; padding:12px 14px; border-radius:12px; background:#fff6ec; border:1px solid #f0d9bd; color:#7a4a17; font-size:14px; line-height:1.45; }
 .reset-actions { display:flex; gap:8px; }
@@ -199,7 +202,7 @@ button:disabled { opacity:.65; cursor:default; }
   <section class="home-screen" id="homeScreen">
     <div class="home-card">
       <div id="nameForm">
-        <h1>Bonjour, bienvenue dans le labo des transformations !</h1>
+        <h1>Bonjour, bienvenue dans le Laboratoire des transformations !</h1>
         <p class="home-sub">Avant de commencer, dis-moi comment tu t’appelles.</p>
         <div class="name-row">
           <input id="nameInput" type="text" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ton prénom" aria-label="Ton prénom">
@@ -208,7 +211,7 @@ button:disabled { opacity:.65; cursor:default; }
         <div class="name-hint" id="nameHint" aria-live="polite"></div>
       </div>
       <div id="homeContent">
-        <h1 id="homeGreeting">Bonjour, bienvenue dans le labo des transformations !</h1>
+        <h1 id="homeGreeting">Bonjour, bienvenue dans le Laboratoire des transformations !</h1>
         <p class="home-sub" id="homeSub">Résous les défis de chaque salle pour ouvrir la suivante.</p>
         <div class="door-grid" id="doorGrid"></div>
         <div class="carnet" id="carnet" style="display:none">
@@ -321,6 +324,7 @@ button:disabled { opacity:.65; cursor:default; }
       <h1 id="successTitle">Découverte validée !</h1>
       <div class="success-formula" id="successFormula">f(x) + k</div>
       <div id="successBody"></div>
+      <div class="read-notice" id="readNotice" style="display:none" aria-live="polite"></div>
       <div class="success-actions" id="successActions">
         <button id="nextButton" type="button">Passer à la Salle 2</button>
         <button id="homeButton" class="secondary-button" type="button">Retour à l’accueil</button>
@@ -347,6 +351,11 @@ button:disabled { opacity:.65; cursor:default; }
   var selectedType = null;
   var revealed = false;
   var attempt = null;
+  var timerHandle = null;
+  var waitUntil = 0;
+  var readUntil = 0;
+  var WAIT_SECONDS = [25, 25, 15, 15, 25, 25, 0, 0];
+  var READ_SECONDS = 45;
   var hintLevel = 0;
   var view = "home";
   var sessionId = 0;
@@ -407,8 +416,68 @@ button:disabled { opacity:.65; cursor:default; }
     }
     return { att: o.att, fail: o.fail, hint: o.hint, solved: solved, first: first, total: total };
   }
+  function readKey(i) { return "laboratoire_lue_salle" + (i + 1); }
+  function isRead(i) { return i >= 6 || storeGet(readKey(i)) === "true"; }
+  function markRead(i) { if (!teacher && i < 6) storeSet(readKey(i), "true"); }
+  function clearTimer() {
+    if (timerHandle !== null) { window.clearInterval(timerHandle); timerHandle = null; }
+  }
+  function needsWait() { return !teacher && !isDone(roomIndex) && WAIT_SECONDS[roomIndex] > 0; }
+  function waitLeft() { return waitUntil ? Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)) : 0; }
+  function tickWait() {
+    var left = waitLeft();
+    if (advancing) return;
+    if (left > 0) {
+      byId("validateButton").disabled = true;
+      byId("validateButton").textContent = "Valider dans " + left + " s";
+    } else {
+      clearTimer();
+      waitUntil = 0;
+      byId("validateButton").disabled = false;
+      byId("validateButton").textContent = "Valider";
+    }
+  }
+  function startWait() {
+    clearTimer();
+    waitUntil = 0;
+    if (!needsWait()) return;
+    waitUntil = Date.now() + WAIT_SECONDS[roomIndex] * 1000;
+    byId("feedback").style.color = "#647786";
+    byId("feedback").textContent = "Prends le temps de lire la consigne et d’observer les courbes avant de valider.";
+    tickWait();
+    timerHandle = window.setInterval(tickWait, 250);
+  }
+  function setSuccessButtonsDisabled(flag) {
+    var ids = ["nextButton", "homeButton", "restartButton", "backButton"], k;
+    for (k = 0; k < ids.length; k++) byId(ids[k]).disabled = flag;
+  }
+  function readLeft() { return readUntil ? Math.max(0, Math.ceil((readUntil - Date.now()) / 1000)) : 0; }
+  function tickRead() {
+    var left = readLeft();
+    if (left > 0) {
+      byId("readNotice").textContent = "Prends le temps de lire cette fiche : les boutons seront actifs dans " + left + " s.";
+      return;
+    }
+    clearTimer();
+    readUntil = 0;
+    byId("readNotice").style.display = "none";
+    setSuccessButtonsDisabled(false);
+    markRead(roomIndex);
+  }
+  function startRead(i) {
+    clearTimer();
+    readUntil = 0;
+    byId("readNotice").style.display = "none";
+    setSuccessButtonsDisabled(false);
+    if (teacher || i >= 6 || isRead(i)) return;
+    readUntil = Date.now() + READ_SECONDS * 1000;
+    setSuccessButtonsDisabled(true);
+    byId("readNotice").style.display = "block";
+    tickRead();
+    timerHandle = window.setInterval(tickRead, 250);
+  }
   function isDone(i) { return storeGet(rooms[i].storageKey) === "true"; }
-  function isUnlocked(i) { return teacher || i === 0 || isDone(i - 1); }
+  function isUnlocked(i) { return teacher || i === 0 || (isDone(i - 1) && isRead(i - 1)); }
   function markDone(i) { if (!teacher) storeSet(rooms[i].storageKey, "true"); }
   function checkTeacher() { teacher = (window.location.hash === "#prof"); }
 
@@ -1096,6 +1165,7 @@ button:disabled { opacity:.65; cursor:default; }
     byId("hintButton").disabled = false;
     renderHint();
     updateGraph();
+    startWait();
   }
 
   function applyRoomHeader(done) {
@@ -1139,7 +1209,7 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function renderDoors() {
-    var grid = byId("doorGrid"), n, done, open, state, label, b, cell, f, ficheOpen, all = true;
+    var grid = byId("doorGrid"), n, done, open, state, label, b, cell, f, ficheOpen, toRead, unread = -1, all = true;
     grid.innerHTML = "";
     for (n = 0; n < rooms.length; n++) {
       done = isDone(n);
@@ -1163,19 +1233,23 @@ button:disabled { opacity:.65; cursor:default; }
         ficheOpen = done || teacher;
         f = document.createElement("button");
         f.type = "button";
-        f.className = "fiche-btn " + (ficheOpen ? "open" : "locked");
+        toRead = ficheOpen && !teacher && !isRead(n);
+        f.className = "fiche-btn " + (ficheOpen ? "open" : "locked") + (toRead ? " toread" : "");
         f.disabled = !ficheOpen;
         f.setAttribute("data-room", String(n));
-        f.setAttribute("aria-label", "Fiche de synthèse de la salle " + (n + 1) + (ficheOpen ? "" : ", verrouillée"));
-        f.innerHTML = '<span class="ficon">' + (ficheOpen ? SMALL_OPEN : SMALL_LOCKED) + '</span><span>Fiche</span>';
+        f.setAttribute("aria-label", "Fiche de synthèse de la salle " + (n + 1) + (ficheOpen ? (toRead ? ", à lire" : "") : ", verrouillée"));
+        f.innerHTML = '<span class="ficon">' + (ficheOpen ? SMALL_OPEN : SMALL_LOCKED) + '</span><span>' + (toRead ? "Fiche à lire" : "Fiche") + '</span>';
+        if (toRead && unread === -1) unread = n;
         f.addEventListener("click", function () { showFiche(parseInt(this.getAttribute("data-room"), 10)); });
         cell.appendChild(f);
       }
       grid.appendChild(cell);
     }
-    byId("homeSub").textContent = all
-      ? "Bravo, tu as terminé tout le laboratoire ! Tu peux rejouer les salles quand tu veux."
-      : "Résous les défis de chaque salle pour ouvrir la suivante.";
+    byId("homeSub").textContent = (unread !== -1)
+      ? "Lis la fiche de la salle " + (unread + 1) + " pour ouvrir la suivante."
+      : (all
+        ? "Bravo, tu as terminé tout le laboratoire ! Tu peux rejouer les salles quand tu veux."
+        : "Résous les défis de chaque salle pour ouvrir la suivante.");
   }
 
   function renderCarnet() {
@@ -1215,13 +1289,14 @@ button:disabled { opacity:.65; cursor:default; }
     byId("profBanner").textContent = teacher ? "Mode prof : toutes les salles et fiches sont ouvertes (la progression n’est pas enregistrée)." : "";
     byId("resetConfirm").style.display = "none";
     if (hasName) {
-      byId("homeGreeting").textContent = "Bonjour " + name + ", bienvenue dans le labo des transformations !";
+      byId("homeGreeting").textContent = "Bonjour " + name + ", bienvenue dans le Laboratoire des transformations !";
       renderDoors();
       renderCarnet();
     }
   }
 
   function showHome() {
+    clearTimer();
     sessionId++;
     advancing = false;
     view = "home";
@@ -1234,6 +1309,7 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function showSuccess() {
+    clearTimer();
     view = "success";
     byId("homeScreen").style.display = "none";
     byId("challengeScreen").style.display = "none";
@@ -1252,10 +1328,12 @@ button:disabled { opacity:.65; cursor:default; }
     byId("homeButton").style.display = "";
     markDone(roomIndex);
     updateNav();
+    startRead(roomIndex);
   }
 
   function showFiche(i) {
     if (!(teacher || isDone(i))) return;
+    clearTimer();
     sessionId++;
     advancing = false;
     roomIndex = i;
@@ -1275,10 +1353,12 @@ button:disabled { opacity:.65; cursor:default; }
     byId("restartButton").style.display = "";
     byId("homeButton").style.display = "";
     updateNav();
+    startRead(i);
   }
 
   function goToRoom(index) {
     if (!isUnlocked(index)) return;
+    clearTimer();
     sessionId++;
     roomIndex = index;
     view = "room";
@@ -1311,6 +1391,11 @@ button:disabled { opacity:.65; cursor:default; }
 
   function validate() {
     if (advancing) return;
+    if (waitLeft() > 0) {
+      byId("feedback").style.color = "#9a5c20";
+      byId("feedback").textContent = "Prends encore un instant pour bien lire la consigne et observer les courbes (" + waitLeft() + " s).";
+      return;
+    }
     var r = room(), challenges = r.challenges, challenge = challenges[challengeIndex], correct, i, buttons;
     var isTry = (r.mode === "identify" || r.mode === "expert");
     var sid = sessionId;
@@ -1326,6 +1411,7 @@ button:disabled { opacity:.65; cursor:default; }
     recordAttempt(correct);
     if (correct) {
       advancing = true;
+      clearTimer();
       byId("hintButton").disabled = true;
       if (challengeIndex === challenges.length - 1) markDone(roomIndex);
       byId("feedback").style.color = "#16865b";
