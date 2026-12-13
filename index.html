@@ -73,8 +73,10 @@ button:disabled { opacity:.65; cursor:default; }
 .success-card p { color:#435968; font-size:15px; line-height:1.6; margin:10px 0; }
 .success-card ul { padding-left:22px; color:#435968; line-height:1.65; }
 .success-card li { margin:7px 0; }
-.dd-line { display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 16px; }
-.dd { background:var(--fam-bg); border:2px solid var(--fam); color:var(--fam-ink); border-radius:999px; padding:7px 14px; font-size:15px; }
+.dd-line { display:flex; gap:10px; flex-wrap:wrap; align-items:baseline; margin:4px 0 14px; font-size:16px; color:var(--ink); }
+.dd-sep { color:var(--muted); }
+.trans-wrap { margin:0 0 12px; }
+.trans-pill { display:inline-block; background:var(--fam-bg); border:2px solid var(--fam); color:var(--fam-ink); border-radius:14px; padding:9px 18px; font-size:16px; line-height:1.4; }
 .dd-inline { font-size:13px; color:var(--fam-ink); }
 .fam-block { border-left:6px solid var(--fam); background:var(--fam-bg); border-radius:12px; padding:10px 14px 4px; margin:14px 0; }
 .fam-block-head { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline; font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--fam-ink); }
@@ -110,6 +112,11 @@ button:disabled { opacity:.65; cursor:default; }
 .tin { width:44px; flex:0 0 44px; min-height:38px; font-size:16px; font-weight:700; text-align:center; border:2px solid var(--fam); border-radius:10px; background:#fff; color:var(--ink); padding:4px; font-variant-numeric:tabular-nums; }
 .tin:focus { outline:2px solid var(--green); outline-offset:1px; }
 .tin:disabled { opacity:.4; background:#f4f7f9; }
+.func-area { display:none; flex-direction:column; gap:8px; }
+.func-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.func-btn { min-height:46px; padding:6px 4px; font-size:18px; font-weight:800; background:#fff; color:var(--fam-ink); border:2px solid var(--fam); }
+.func-btn[aria-pressed="true"] { background:var(--fam); color:#fff; }
+.func-btn.wrong, .func-btn.wrong:disabled { opacity:.4; text-decoration:line-through; background:#f1f4f6; }
 .mcq-area { display:none; flex-direction:column; gap:8px; }
 .mcq-options { display:flex; flex-direction:column; gap:8px; }
 .mcq-opt { width:100%; text-align:left; background:#eaf0f4; color:var(--ink); border:1px solid #cbd9e2; font-size:14px; font-weight:600; min-height:44px; padding:8px 12px; line-height:1.35; }
@@ -140,8 +147,15 @@ button:disabled { opacity:.65; cursor:default; }
 .door-block { display:flex; flex-direction:column; gap:10px; padding:0 0 12px; border-radius:14px; border:2px solid var(--fam); background:#fff; overflow:hidden; }
 .door-block.wide { grid-column:1 / -1; }
 .door-head { display:flex; flex-direction:column; gap:1px; padding:8px 14px; background:var(--fam); color:#fff; }
-.door-head strong { font-size:12px; letter-spacing:.1em; }
+.door-head strong { font-size:12px; letter-spacing:.07em; }
 .door-head span { font-size:11px; opacity:.92; }
+.door-block.locked { border:2px dashed #cbd5dc; }
+.door-block.locked .door-head { background:#9aabb7; }
+.door-block.locked .door-head, .door-block.untitled .door-head { flex-direction:row; align-items:center; gap:8px; }
+.door-block.locked .door-head svg, .door-block.untitled .door-head svg { flex:0 0 auto; }
+.door-block.locked .door-head span, .door-block.untitled .door-head span { opacity:1; font-size:12px; font-weight:700; letter-spacing:.07em; }
+.door-block.f-abs { justify-self:center; align-self:start; width:76%; }
+.door-block.f-abs .door-row { grid-template-columns:minmax(0, 190px); justify-content:center; }
 .door-row { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:0 12px; }
 .door-block.wide .door-row { grid-template-columns:repeat(4,1fr); }
 .door { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:10px; min-height:104px; padding:12px 14px; text-align:left; border-radius:14px; background:#fff; color:var(--ink); border:2px solid var(--fam); box-shadow:0 3px 10px rgba(29,55,72,.07); }
@@ -151,7 +165,7 @@ button:disabled { opacity:.65; cursor:default; }
 .door.done { background:var(--fam-bg); }
 .door.done .door-icon { color:var(--fam-ink); }
 .door.locked, .door.locked:disabled { background:#f1f4f6; border:2px dashed #cbd5dc; color:#9aabb7; box-shadow:none; cursor:default; opacity:1; }
-.door.locked .door-name, .door.locked .door-icon { color:#9aabb7; }
+.door.locked .door-name, .door.locked .door-icon, .door.locked .door-num { color:#9aabb7; }
 .home-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px; color:var(--muted); font-size:13px; }
 .link-button { background:none; color:var(--blue); min-height:32px; padding:4px 6px; font-size:13px; text-decoration:underline; font-weight:600; }
 .action-row { display:flex; gap:10px; }
@@ -182,6 +196,10 @@ button:disabled { opacity:.65; cursor:default; }
 .reset-actions { display:flex; gap:8px; }
 .reset-actions button { min-height:40px; padding:8px 14px; font-size:14px; }
 .danger-button { background:#b0521f; color:#fff; }
+#teacherInput { width:110px; font-size:18px; padding:8px 10px; border:1px solid #cbd9e2; border-radius:10px; color:var(--ink); text-align:center; letter-spacing:.2em; }
+#teacherInput:focus { outline:2px solid var(--green); outline-offset:1px; }
+#teacherInput::placeholder { letter-spacing:normal; }
+#teacherMsg { min-height:0; margin-top:0; }
 .home-footer-left { display:flex; flex-direction:column; gap:4px; }
 .orientation { display:none; position:fixed; inset:0; z-index:10; background:#edf2f5; align-items:center; justify-content:center; text-align:center; padding:30px; }
 .orientation-box { max-width:340px; background:#fff; padding:28px; border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 30px rgba(29,55,72,.08); }
@@ -234,7 +252,7 @@ button:disabled { opacity:.65; cursor:default; }
   <section class="home-screen" id="homeScreen">
     <div class="home-card">
       <div id="nameForm">
-        <h1>Bonjour, bienvenue dans le Laboratoire des transformations !</h1>
+        <h1>Bonjour,<br>Bienvenue dans le Laboratoire des transformations !</h1>
         <p class="home-sub">Avant de commencer, dis-moi comment tu t’appelles.</p>
         <div class="name-row">
           <input id="nameInput" type="text" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ton prénom" aria-label="Ton prénom">
@@ -243,7 +261,7 @@ button:disabled { opacity:.65; cursor:default; }
         <div class="name-hint" id="nameHint" aria-live="polite"></div>
       </div>
       <div id="homeContent">
-        <h1 id="homeGreeting">Bonjour, bienvenue dans le Laboratoire des transformations !</h1>
+        <h1 id="homeGreeting"><span id="homeHello">Bonjour,</span><br>Bienvenue dans le Laboratoire des transformations !</h1>
         <p class="home-sub" id="homeSub">Résous les défis de chaque salle pour ouvrir la suivante.</p>
         <div class="door-grid" id="doorGrid"></div>
         <div class="carnet" id="carnet" style="display:none">
@@ -256,7 +274,17 @@ button:disabled { opacity:.65; cursor:default; }
           <div class="footer-actions">
             <button id="changeNameButton" class="link-button" type="button">Changer de prénom</button>
             <button id="resetButton" class="link-button" type="button">Réinitialiser l’application</button>
+            <button id="teacherButton" class="link-button" type="button">Professeur</button>
           </div>
+        </div>
+        <div class="reset-confirm" id="teacherPanel" style="display:none">
+          <span>Code professeur :</span>
+          <div class="reset-actions">
+            <input id="teacherInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Code" aria-label="Code professeur">
+            <button id="teacherYes" class="secondary-button" type="button">Valider</button>
+            <button id="teacherNo" class="secondary-button" type="button">Annuler</button>
+          </div>
+          <div class="name-hint" id="teacherMsg" aria-live="polite" style="flex-basis:100%"></div>
         </div>
         <div class="reset-confirm" id="resetConfirm" style="display:none">
           <span>Tout effacer (prénom, progression et carnet de bord) ? Cette action est définitive.</span>
@@ -321,16 +349,16 @@ button:disabled { opacity:.65; cursor:default; }
             <button type="button" class="type-btn" data-type="1" aria-pressed="false">f(x) + k</button>
             <button type="button" class="type-btn" data-type="2" aria-pressed="false">f(x + k)</button>
           </div>
-          <div class="fam-group f-sym"><div class="fam-title">SYMÉTRIES</div><div class="fam-sub">par rapport à un axe</div>
+          <div class="fam-group f-def"><div class="fam-title">DÉFORMATIONS</div><div class="fam-sub">étirement ou compression</div>
+            <button type="button" class="type-btn" data-type="6" aria-pressed="false">k · f(x)</button>
+            <button type="button" class="type-btn" data-type="7" aria-pressed="false">f(k · x)</button>
+          </div>
+          <div class="fam-group f-sym"><div class="fam-title">SYMÉTRIES</div><div class="fam-sub">par rapport à un des axes</div>
             <button type="button" class="type-btn" data-type="3" aria-pressed="false">−f(x)</button>
             <button type="button" class="type-btn" data-type="4" aria-pressed="false">f(−x)</button>
           </div>
           <div class="fam-group f-abs"><div class="fam-title">VALEUR ABSOLUE</div><div class="fam-sub">à part</div>
             <button type="button" class="type-btn" data-type="5" aria-pressed="false">|f(x)|</button>
-          </div>
-          <div class="fam-group f-def"><div class="fam-title">DÉFORMATIONS</div><div class="fam-sub">étirement ou compression</div>
-            <button type="button" class="type-btn" data-type="6" aria-pressed="false">k · f(x)</button>
-            <button type="button" class="type-btn" data-type="7" aria-pressed="false">f(k · x)</button>
           </div>
         </div>
         <div class="answer-row">
@@ -345,19 +373,31 @@ button:disabled { opacity:.65; cursor:default; }
             <div class="tcell"><button type="button" class="tbtn" data-t="1" aria-pressed="false">f(x) + k</button><input class="tin" id="xin1" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour f(x) + k" disabled></div>
             <div class="tcell"><button type="button" class="tbtn" data-t="2" aria-pressed="false">f(x + k)</button><input class="tin" id="xin2" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour f(x + k)" disabled></div>
           </div>
-          <div class="fam-group f-sym"><div class="fam-title">SYMÉTRIES</div><div class="fam-sub">par rapport à un axe</div>
+          <div class="fam-group f-def"><div class="fam-title">DÉFORMATIONS</div><div class="fam-sub">étirement ou compression</div>
+            <div class="tcell"><button type="button" class="tbtn" data-t="6" aria-pressed="false">k · f(x)</button><input class="tin" id="xin6" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour k · f(x)" disabled></div>
+            <div class="tcell"><button type="button" class="tbtn" data-t="7" aria-pressed="false">f(k · x)</button><input class="tin" id="xin7" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour f(k · x)" disabled></div>
+          </div>
+          <div class="fam-group f-sym"><div class="fam-title">SYMÉTRIES</div><div class="fam-sub">par rapport à un des axes</div>
             <div class="tcell"><button type="button" class="tbtn" data-t="3" aria-pressed="false">−f(x)</button></div>
             <div class="tcell"><button type="button" class="tbtn" data-t="4" aria-pressed="false">f(−x)</button></div>
           </div>
           <div class="fam-group f-abs"><div class="fam-title">VALEUR ABSOLUE</div><div class="fam-sub">à part</div>
             <div class="tcell"><button type="button" class="tbtn" data-t="5" aria-pressed="false">|f(x)|</button></div>
           </div>
-          <div class="fam-group f-def"><div class="fam-title">DÉFORMATIONS</div><div class="fam-sub">étirement ou compression</div>
-            <div class="tcell"><button type="button" class="tbtn" data-t="6" aria-pressed="false">k · f(x)</button><input class="tin" id="xin6" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour k · f(x)" disabled></div>
-            <div class="tcell"><button type="button" class="tbtn" data-t="7" aria-pressed="false">f(k · x)</button><input class="tin" id="xin7" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="k" aria-label="Valeur de k pour f(k · x)" disabled></div>
-          </div>
         </div>
         <div class="param-hint">Tu peux combiner plusieurs transformations : sélectionne chacune, puis écris sa valeur.</div>
+      </div>
+      <div class="func-area" id="funcArea" style="display:none">
+        <div class="identify-label">QUELLE EST LA FONCTION DE DÉPART ?</div>
+        <div class="func-grid">
+          <button type="button" class="func-btn" data-f="x" aria-pressed="false">x</button>
+          <button type="button" class="func-btn" data-f="x²" aria-pressed="false">x²</button>
+          <button type="button" class="func-btn" data-f="x³" aria-pressed="false">x³</button>
+          <button type="button" class="func-btn" data-f="1/x" aria-pressed="false">1/x</button>
+          <button type="button" class="func-btn" data-f="|x|" aria-pressed="false">|x|</button>
+          <button type="button" class="func-btn" data-f="√x" aria-pressed="false">√x</button>
+          <button type="button" class="func-btn" data-f="∛x" aria-pressed="false">∛x</button>
+        </div>
       </div>
       <div class="mcq-area" id="mcqArea">
         <div class="identify-label">QUELLE TRANSFORMATION AS-TU OBSERVÉE ?</div>
@@ -399,6 +439,7 @@ button:disabled { opacity:.65; cursor:default; }
   var SCALE = SIZE / (MAX - MIN);
   var currentK = 0;
   var challengeIndex = 0;
+  var order = [];
   var roomIndex = 0;
   var SLIDER_INSTRUCTION = "Fais coïncider la courbe verte avec la courbe bleue en déplaçant le curseur. La trace grise rappelle la courbe de départ.";
   var SLIDER_WRONG = "Pas encore ! Continue à déplacer le curseur pour faire coïncider les deux courbes.";
@@ -410,19 +451,23 @@ button:disabled { opacity:.65; cursor:default; }
   var waitUntil = 0;
   var readUntil = 0;
   var DISCOVERY = 7; // salles 1 à 7 : découverte (fiche, attente avant validation, QCM)
-  var WAIT_SECONDS = [20, 20, 10, 10, 10, 20, 20, 0, 0];
+  var WAIT_SECONDS = [20, 20, 10, 10, 10, 20, 20, 0, 0, 0, 0];
   var READ_SECONDS = 30;
   var stage = "graph";
   var mcqChoices = [];
   var mcqSelected = -1;
+  var funcSelected = null;
   var expSel = {};
   var hintLevel = 0;
   var view = "home";
   var sessionId = 0;
   var teacher = false;
+  var teacherHash = false;
+  var teacherCode = false;
+  var TEACHER_CODE = "1234";
   var memStore = {};
   var NAME_KEY = "laboratoire_prenom";
-  var DOOR_LABELS = ["f(x) + k", "f(x + k)", "−f(x)", "f(−x)", "|f(x)|", "k · f(x)", "f(k · x)", "Consolidation", "Expert"];
+  var DOOR_LABELS = ["f(x) + k", "f(x + k)", "−f(x)", "f(−x)", "|f(x)|", "k · f(x)", "f(k · x)", "Consolidation 1", "Consolidation 2", "Expert 1", "Expert 2"];
   var ICON_LOCKED = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var ICON_OPEN = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var ICON_DONE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -458,9 +503,9 @@ button:disabled { opacity:.65; cursor:default; }
     o.att++;
     if (!correct) {
       o.fail++;
-      if (!o.ok[challengeIndex]) o.f[challengeIndex] = (o.f[challengeIndex] || 0) + 1;
+      if (!o.ok[curId()]) o.f[curId()] = (o.f[curId()] || 0) + 1;
     } else if (completes) {
-      o.ok[challengeIndex] = true;
+      o.ok[curId()] = true;
     }
     saveStats(roomIndex, o);
   }
@@ -470,9 +515,9 @@ button:disabled { opacity:.65; cursor:default; }
     var o = loadStats(roomIndex);
     if (!correct) {
       o.mq++;
-      if (!o.ok[challengeIndex]) o.q[challengeIndex] = (o.q[challengeIndex] || 0) + 1;
+      if (!o.ok[curId()]) o.q[curId()] = (o.q[curId()] || 0) + 1;
     } else {
-      o.ok[challengeIndex] = true;
+      o.ok[curId()] = true;
     }
     saveStats(roomIndex, o);
   }
@@ -552,7 +597,8 @@ button:disabled { opacity:.65; cursor:default; }
   function isDone(i) { return storeGet(rooms[i].storageKey) === "true"; }
   function isUnlocked(i) { return teacher || i === 0 || isDone(i) || (isDone(i - 1) && isRead(i - 1)); }
   function markDone(i) { if (!teacher) storeSet(rooms[i].storageKey, "true"); }
-  function checkTeacher() { teacher = (window.location.hash === "#prof"); }
+  function updateTeacher() { teacher = teacherHash || teacherCode; }
+  function checkTeacher() { teacherHash = (window.location.hash === "#prof"); updateTeacher(); }
 
   function mkP(o) {
     return { abs: !!o.abs, a: o.a === undefined ? 1 : o.a, b: o.b === undefined ? 1 : o.b, c: o.c === undefined ? 0 : o.c, d: o.d === undefined ? 0 : o.d };
@@ -575,7 +621,10 @@ button:disabled { opacity:.65; cursor:default; }
 
   // synthèses : déplacement / déformation, oui ou non (en gras)
   function ddLine(move, deform) {
-    return '<div class="dd-line"><span class="dd"><strong>Déplacement : ' + move + '</strong></span><span class="dd"><strong>Déformation : ' + deform + '</strong></span></div>';
+    return '<div class="dd-line"><strong>Déplacement : ' + move + '</strong><span class="dd-sep">·</span><strong>Déformation : ' + deform + '</strong></div>';
+  }
+  function transPill(text) {
+    return '<p class="trans-wrap"><span class="trans-pill"><strong>' + text + '</strong></span></p>';
   }
   function ddInline(move, deform) {
     return '<span class="dd-inline"><strong>Déplacement : ' + move + ' · Déformation : ' + deform + '</strong></span>';
@@ -621,6 +670,31 @@ button:disabled { opacity:.65; cursor:default; }
     "Quatre transformations : un étirement vertical, un miroir par rapport à l’axe des y et deux translations. Repère le point de départ de la courbe bleue."
   ];
 
+  var FUNC_INSTRUCTION = "Observe la trace grise : quelle fonction de référence reconnais-tu ? Choisis-la, puis tu pourras choisir les transformations.";
+  var FUNC_HINT_1 = "Regarde la forme générale de la trace grise : droite, courbe en U, courbe en S, deux branches séparées, courbe en V ou demi-courbe ?";
+  var FUNC_HINTS2 = {
+    "x": "C’est une droite qui passe par l’origine.",
+    "x²": "Courbe en U, symétrique par rapport à l’axe des y, avec son sommet à l’origine.",
+    "x³": "Courbe en S qui s’aplatit près de l’origine puis monte (ou descend) très vite.",
+    "1/x": "Deux branches séparées qui se rapprochent des axes sans jamais les toucher.",
+    "|x|": "Courbe en V dont le sommet est à l’origine.",
+    "√x": "Demi-courbe qui part de l’origine et n’existe que pour x ≥ 0.",
+    "∛x": "Courbe en S couchée, avec une tangente verticale à l’origine, définie pour tous les x."
+  };
+
+  var HINTS_E2 = [
+    "Deux transformations : un miroir par rapport à l’axe des x et une translation horizontale. Attention au signe !",
+    "Deux transformations : une déformation verticale avec retournement (k négatif) et une translation verticale. Repère le sommet de la courbe bleue.",
+    "Deux transformations : un miroir par rapport à l’axe des x et une translation horizontale. Repère le point de départ de la courbe.",
+    "Trois transformations : une déformation verticale avec retournement et deux translations. Repère les deux asymptotes.",
+    "Trois transformations : un étirement vertical et deux translations. Repère le point de symétrie de la courbe.",
+    "Trois transformations : une compression horizontale et deux translations. Repère le sommet de la parabole.",
+    "Quatre transformations : la valeur absolue, une compression verticale et deux translations. Repère le point le plus bas de la courbe.",
+    "Quatre transformations : un étirement vertical, un miroir par rapport à l’axe des y et deux translations. Repère le point de départ de la courbe.",
+    "Quatre transformations : la valeur absolue, un miroir par rapport à l’axe des x et deux translations. Repère les deux asymptotes.",
+    "Quatre transformations : la valeur absolue, une déformation verticale avec retournement et deux translations. Repère le sommet de la courbe."
+  ];
+
   var rooms = [
     {
       tag: "SALLE 01 · DÉCOUVERTE",
@@ -646,7 +720,7 @@ button:disabled { opacity:.65; cursor:default; }
       },
       successHtml:
         ddLine('OUI', 'NON') +
-        '<p><strong>f(x) + k : translation verticale</strong></p>' +
+        transPill('f(x) + k : translation verticale') +
         '<ul>' +
         '<li>Si <strong>k &gt; 0</strong>, la courbe est translatée de |k| unités vers le haut.</li>' +
         '<li>Si <strong>k &lt; 0</strong>, la courbe est translatée de |k| unités vers le bas.</li>' +
@@ -692,7 +766,7 @@ button:disabled { opacity:.65; cursor:default; }
       },
       successHtml:
         ddLine('OUI', 'NON') +
-        '<p><strong>f(x + k) : translation horizontale</strong></p>' +
+        transPill('f(x + k) : translation horizontale') +
         '<ul>' +
         '<li>Si <strong>k &gt; 0</strong>, la courbe est translatée de |k| unités <strong>vers la gauche</strong>.</li>' +
         '<li>Si <strong>k &lt; 0</strong>, la courbe est translatée de |k| unités <strong>vers la droite</strong>.</li>' +
@@ -741,7 +815,7 @@ button:disabled { opacity:.65; cursor:default; }
       valueText: function (s) { return s < 0 ? "−" : "+"; },
       successHtml:
         ddLine('NON', 'NON') +
-        '<p><strong>−f(x) : symétrie par rapport à l’axe des abscisses</strong></p>' +
+        transPill('−f(x) : symétrie par rapport à l’axe des abscisses') +
         '<ul>' +
         '<li>Chaque point <strong>(x ; y)</strong> de la courbe de f devient le point <strong>(x ; −y)</strong>.</li>' +
         '<li>L’axe des x joue le rôle de miroir : ce qui était au-dessus passe en dessous, et inversement.</li>' +
@@ -791,7 +865,7 @@ button:disabled { opacity:.65; cursor:default; }
       valueText: function (sg) { return sg < 0 ? "−x" : "x"; },
       successHtml:
         ddLine('NON', 'NON') +
-        '<p><strong>f(−x) : symétrie par rapport à l’axe des ordonnées</strong></p>' +
+        transPill('f(−x) : symétrie par rapport à l’axe des ordonnées') +
         '<ul>' +
         '<li>Chaque point <strong>(x ; y)</strong> de la courbe de f devient le point <strong>(−x ; y)</strong> : les ordonnées ne changent pas, les abscisses changent de signe.</li>' +
         '<li>L’axe des y joue le rôle de miroir : ce qui était à droite passe à gauche, et inversement.</li>' +
@@ -838,7 +912,7 @@ button:disabled { opacity:.65; cursor:default; }
       valueText: function (a) { return a === 1 ? "Oui" : "Non"; },
       successHtml:
         ddLine('NON', 'OUI') +
-        '<p><strong>|f(x)| : les parties négatives sont retournées vers le haut</strong></p>' +
+        transPill('|f(x)| : les parties négatives sont retournées vers le haut') +
         '<ul>' +
         '<li>Là où <strong>f(x) ≥ 0</strong> (courbe au-dessus de l’axe des x), la courbe <strong>ne change pas</strong>.</li>' +
         '<li>Là où <strong>f(x) &lt; 0</strong> (courbe sous l’axe des x), la courbe est symétrisée par rapport à l’axe des x : <strong>(x ; y)</strong> devient <strong>(x ; −y)</strong>.</li>' +
@@ -890,7 +964,7 @@ button:disabled { opacity:.65; cursor:default; }
       },
       successHtml:
         ddLine('NON', 'OUI') +
-        '<p><strong>k · f(x) : étirement ou compression verticale</strong></p>' +
+        transPill('k · f(x) : étirement ou compression verticale') +
         '<ul>' +
         '<li>Chaque point <strong>(x ; y)</strong> devient <strong>(x ; k·y)</strong> : les abscisses ne changent pas, les ordonnées sont multipliées par k.</li>' +
         '<li>Si <strong>|k| &gt; 1</strong>, la courbe est <strong>étirée</strong> verticalement : elle s’éloigne de l’axe des x.</li>' +
@@ -941,7 +1015,7 @@ button:disabled { opacity:.65; cursor:default; }
       },
       successHtml:
         ddLine('NON', 'OUI') +
-        '<p><strong>f(k · x) : étirement ou compression horizontale</strong></p>' +
+        transPill('f(k · x) : étirement ou compression horizontale') +
         '<ul>' +
         '<li>Chaque point <strong>(x ; y)</strong> devient <strong>(x/k ; y)</strong> : les ordonnées ne changent pas, les abscisses sont divisées par k.</li>' +
         '<li>Si <strong>|k| &gt; 1</strong>, la courbe est <strong>comprimée</strong> horizontalement : elle se rapproche de l’axe des y.</li>' +
@@ -971,13 +1045,13 @@ button:disabled { opacity:.65; cursor:default; }
     }
 ,
     {
-      tag: "SALLE 08 · CONSOLIDATION",
+      tag: "SALLE 08 · CONSOLIDATION 1",
       doneTag: "SALLE 08 · TERMINÉE",
-      title: "Consolidation des transformations",
+      title: "Consolidation 1",
       sliderLabel: "Non utilisé dans cette salle",
       key: "7",
       fam: "neu",
-      successTitle: "Consolidation réussie !",
+      successTitle: "Consolidation 1 réussie !",
       storageKey: "laboratoire_salle7_terminee",
       mode: "identify",
       hasHints: true,
@@ -1027,17 +1101,74 @@ button:disabled { opacity:.65; cursor:default; }
     }
 ,
     {
-      tag: "SALLE 09 · EXPERT",
+      tag: "SALLE 09 · CONSOLIDATION 2",
       doneTag: "SALLE 09 · TERMINÉE",
-      title: "Salle expert : transformations combinées",
+      title: "Consolidation 2",
+      sliderLabel: "Non utilisé dans cette salle",
+      key: "c2",
+      fam: "neu",
+      successTitle: "Consolidation 2 réussie !",
+      storageKey: "laboratoire_salle_c2_terminee",
+      mode: "identify",
+      funcStep: true,
+      hasHints: true,
+      hintList: function (ch) { return [HINT_GEN_C, HINT_TYPE_C[ch.type]]; },
+      initial: 0,
+      ghost: true,
+      valueLabel: "",
+      instruction: "Compare la courbe bleue à la trace grise de départ. Choisis la transformation, puis écris la valeur de k dans la case.",
+      wrongMessage: "Pas encore ! Compare la courbe bleue à la trace grise, puis vérifie la transformation et la valeur de k.",
+      finalMessage: "Bravo ! Les dix défis sont réussis.",
+      successFormula: "Bilan des sept transformations",
+      evaluate: function (fn, x, k) { return fn(x); },
+      formulaText: function () { return "f(x)"; },
+      successHtml:
+        '<div class="fam-block f-dep"><div class="fam-block-head"><span>DÉPLACEMENTS</span>' + ddInline('OUI', 'NON') + '</div><ul>' +
+        '<li><strong>f(x) + k</strong> : (x ; y) devient (x ; y + k). Translation verticale : vers le haut si k &gt; 0, vers le bas si k &lt; 0.</li>' +
+        '<li><strong>f(x + k)</strong> : (x ; y) devient (x − k ; y). Translation horizontale, dans le sens <strong>inverse</strong> du signe : vers la gauche si k &gt; 0, vers la droite si k &lt; 0.</li>' +
+        '</ul></div>' +
+        '<div class="fam-block f-sym"><div class="fam-block-head"><span>SYMÉTRIES</span>' + ddInline('NON', 'NON') + '</div><ul>' +
+        '<li><strong>−f(x)</strong> : (x ; y) devient (x ; −y). Miroir par rapport à l’axe des x.</li>' +
+        '<li><strong>f(−x)</strong> : (x ; y) devient (−x ; y). Miroir par rapport à l’axe des y.</li>' +
+        '</ul></div>' +
+        '<div class="fam-block f-abs"><div class="fam-block-head"><span>VALEUR ABSOLUE</span>' + ddInline('NON', 'OUI') + '</div><ul>' +
+        '<li><strong>|f(x)|</strong> : les parties situées sous l’axe des x sont retournées vers le haut ; le reste ne change pas.</li>' +
+        '</ul></div>' +
+        '<div class="fam-block f-def"><div class="fam-block-head"><span>DÉFORMATIONS</span>' + ddInline('NON', 'OUI') + '</div><ul>' +
+        '<li><strong>k · f(x)</strong> : (x ; y) devient (x ; k · y). Étirement vertical si |k| &gt; 1, compression si 0 &lt; |k| &lt; 1, et miroir par rapport à l’axe des x si k &lt; 0.</li>' +
+        '<li><strong>f(k · x)</strong> : (x ; y) devient (x/k ; y). Effet <strong>inversé</strong> : compression horizontale si |k| &gt; 1, étirement si 0 &lt; |k| &lt; 1, et miroir par rapport à l’axe des y si k &lt; 0.</li>' +
+        '</ul></div>' +
+        '<div class="success-note">Pour reconnaître une transformation, pose-toi deux questions : la courbe est-elle <strong>déplacée</strong> (oui ou non) ? est-elle <strong>déformée</strong> (oui ou non) ? Regarde ensuite si ce sont les <strong>ordonnées</strong> (effet vertical) ou les <strong>abscisses</strong> (effet horizontal) qui changent.</div>' +
+        '<div class="success-warning"><strong>Plusieurs réponses possibles.</strong><br>Deux transformations différentes peuvent donner exactement la même courbe : par exemple f(−x) et f(k · x) avec k = −1, ou, pour (x − 3)², f(−x) et f(x + 6). Dans ce cas, toutes les réponses qui donnent la bonne courbe sont acceptées.</div>',
+      nextLabel: "Passer à la Salle 10",
+      nextIndex: 9,
+      challenges: [
+        { type:7, k:0.5,  expression:"√x",  fn:function (x) { return Math.sqrt(x); } },
+        { type:2, k:-4,   expression:"x²",  fn:function (x) { return x * x; } },
+        { type:1, k:-3,   expression:"1/x", fn:function (x) { return 1 / x; } },
+        { type:5, k:null, expression:"∛x",  fn:function (x) { return Math.cbrt(x); } },
+        { type:6, k:-2,   expression:"x",   fn:function (x) { return x; } },
+        { type:4, k:null, expression:"√x",  fn:function (x) { return Math.sqrt(x); } },
+        { type:6, k:-0.5, expression:"x³",  fn:function (x) { return x * x * x; } },
+        { type:3, k:null, expression:"|x|", fn:function (x) { return Math.abs(x); } },
+        { type:2, k:4,    expression:"1/x", fn:function (x) { return 1 / x; } },
+        { type:1, k:3,    expression:"x³",  fn:function (x) { return x * x * x; } }
+      ]
+    }
+,
+    {
+      tag: "SALLE 10 · EXPERT 1",
+      doneTag: "SALLE 10 · TERMINÉE",
+      title: "Salle expert 1 : transformations combinées",
       sliderLabel: "Non utilisé dans cette salle",
       key: "8",
       fam: "neu",
-      successTitle: "Salle expert réussie !",
+      successTitle: "Salle expert 1 réussie !",
       storageKey: "laboratoire_salle8_terminee",
       mode: "expert",
+      tiered: true,
       hasHints: true,
-      hintList: function () { return [HINT_GEN_E, HINTS_E[challengeIndex]]; },
+      hintList: function (ch) { return [HINT_GEN_E, ch.hint]; },
       initial: 0,
       ghost: true,
       valueLabel: "",
@@ -1048,7 +1179,58 @@ button:disabled { opacity:.65; cursor:default; }
       evaluate: function (fn, x, k) { return fn(x); },
       formulaText: function () { return "f(x)"; },
       successHtml:
-        '<p><strong>Transformations combinées : g(x) = a · f( b · (x + c) ) + d</strong></p>' +
+        transPill('Transformations combinées : g(x) = a · f( b · (x + c) ) + d') +
+        '<ul>' +
+        '<li>Le point <strong>(x ; y)</strong> de la courbe de f devient le point <strong>(x/b − c ; a · y + d)</strong>.</li>' +
+        '<li><strong>À l’intérieur</strong> de la parenthèse : <strong>b</strong> (transformation f(k · x)) étire ou comprime horizontalement, avec un effet inversé, et donne un miroir par rapport à l’axe des y si b &lt; 0 (cas f(−x)) ; <strong>c</strong> (transformation f(x + k)) translate horizontalement dans le sens <strong>opposé</strong> à son signe.</li>' +
+        '<li><strong>À l’extérieur</strong> : <strong>a</strong> (transformation k · f(x)) étire ou comprime verticalement, avec un miroir par rapport à l’axe des x si a &lt; 0 (cas −f(x)) ; <strong>d</strong> (transformation f(x) + k) translate verticalement.</li>' +
+        '<li>La valeur absolue |f(…)| retourne vers le haut les parties situées sous l’axe des x ; elle s’applique <strong>avant</strong> a et d.</li>' +
+        '</ul>' +
+        '<div class="fam-block f-dep"><div class="fam-block-head"><span>DÉPLACEMENTS : c et d</span>' + ddInline('OUI', 'NON') + '</div><ul><li>Seules les translations déplacent la courbe sans la déformer.</li></ul></div>' +
+        '<div class="fam-block f-sym"><div class="fam-block-head"><span>SYMÉTRIES : a = −1 ou b = −1</span>' + ddInline('NON', 'NON') + '</div><ul><li>Les miroirs retournent la courbe sans la déformer.</li></ul></div>' +
+        '<div class="fam-block f-def"><div class="fam-block-head"><span>DÉFORMATIONS : a et b différents de 1 et de −1</span>' + ddInline('NON', 'OUI') + '</div><ul><li>La valeur absolue (à part) déforme aussi la courbe, mais seulement en partie.</li></ul></div>' +
+        '<div class="success-note"><strong>Ordre à retenir pour passer de f à g :</strong> d’abord l’intérieur (étirement ou miroir horizontal par b, puis translation horizontale de −c), ensuite la valeur absolue, puis a, et enfin d.</div>' +
+        '<div class="success-warning"><strong>Plusieurs réponses possibles.</strong><br>Pour certaines fonctions de référence, étirer horizontalement revient à étirer verticalement : par exemple (2 · x)² = 4 · x². De même, f(−x) et f(x + 6) donnent la même courbe pour (x − 3)². Quand plusieurs réponses donnent exactement la même courbe, toutes sont acceptées.</div>',
+      nextLabel: "Passer à la Salle 11",
+      nextIndex: 10,
+      challenges: [
+        { expression:"√x",  fn:F_SQRT, p:mkP({b:-1, d:2}),                hint:HINTS_E[4] },
+        { expression:"x",   fn:F_ID,   p:mkP({abs:true}),                  hint:HINTS_E[0] },
+        { expression:"1/x", fn:F_INV,  p:mkP({a:3, c:1, d:-2}),            hint:HINTS_E[7] },
+        { expression:"x³",  fn:F_CUBE, p:mkP({a:-1, d:2}),                hint:HINTS_E[2] },
+        { expression:"√x",  fn:F_SQRT, p:mkP({a:2, b:-1, c:-5, d:-1}),    hint:HINTS_E[9] },
+        { expression:"|x|", fn:F_ABS,  p:mkP({a:2, c:-3}),                hint:HINTS_E[3] },
+        { expression:"x²",  fn:F_SQ,   p:mkP({a:-0.5, c:2, d:4}),         hint:HINTS_E[5] },
+        { expression:"1/x", fn:F_INV,  p:mkP({c:2}),                      hint:HINTS_E[1] },
+        { expression:"x³",  fn:F_CUBE, p:mkP({abs:true, a:-1, c:-2, d:3}), hint:HINTS_E[8] },
+        { expression:"∛x",  fn:F_CBRT, p:mkP({a:2, c:-2, d:1}),           hint:HINTS_E[6] }
+      ]
+    },
+    {
+      tag: "SALLE 11 · EXPERT 2",
+      doneTag: "SALLE 11 · TERMINÉE",
+      title: "Salle expert 2 : transformations combinées",
+      sliderLabel: "Non utilisé dans cette salle",
+      key: "e2",
+      fam: "neu",
+      successTitle: "Salle expert 2 réussie !",
+      storageKey: "laboratoire_salle_e2_terminee",
+      mode: "expert",
+      tiered: true,
+      funcStep: true,
+      hasHints: true,
+      hintList: function (ch) { return [HINT_GEN_E, ch.hint]; },
+      initial: 0,
+      ghost: true,
+      valueLabel: "",
+      instruction: "Compare la courbe bleue à la trace grise de départ. Choisis les transformations utilisées, puis écris leurs valeurs : plusieurs transformations sont combinées.",
+      wrongMessage: "Pas encore ! Compare la courbe bleue, la trace grise et ta courbe verte, puis ajuste tes transformations.",
+      finalMessage: "Bravo ! Les dix défis experts sont réussis.",
+      successFormula: "g(x) = a · f(b · (x + c)) + d",
+      evaluate: function (fn, x, k) { return fn(x); },
+      formulaText: function () { return "f(x)"; },
+      successHtml:
+        transPill('Transformations combinées : g(x) = a · f( b · (x + c) ) + d') +
         '<ul>' +
         '<li>Le point <strong>(x ; y)</strong> de la courbe de f devient le point <strong>(x/b − c ; a · y + d)</strong>.</li>' +
         '<li><strong>À l’intérieur</strong> de la parenthèse : <strong>b</strong> (transformation f(k · x)) étire ou comprime horizontalement, avec un effet inversé, et donne un miroir par rapport à l’axe des y si b &lt; 0 (cas f(−x)) ; <strong>c</strong> (transformation f(x + k)) translate horizontalement dans le sens <strong>opposé</strong> à son signe.</li>' +
@@ -1063,19 +1245,49 @@ button:disabled { opacity:.65; cursor:default; }
       nextLabel: "",
       nextIndex: null,
       challenges: [
-        { expression:"x",   fn:F_ID,   p:mkP({abs:true}) },
-        { expression:"1/x", fn:F_INV,  p:mkP({c:2}) },
-        { expression:"x³",  fn:F_CUBE, p:mkP({a:-1, d:2}) },
-        { expression:"|x|", fn:F_ABS,  p:mkP({a:2, c:-3}) },
-        { expression:"√x",  fn:F_SQRT, p:mkP({b:-1, d:2}) },
-        { expression:"x²",  fn:F_SQ,   p:mkP({a:-0.5, c:2, d:4}) },
-        { expression:"∛x",  fn:F_CBRT, p:mkP({a:2, c:-2, d:1}) },
-        { expression:"1/x", fn:F_INV,  p:mkP({a:3, c:1, d:-2}) },
-        { expression:"x³",  fn:F_CUBE, p:mkP({abs:true, a:-1, c:-2, d:3}) },
-        { expression:"√x",  fn:F_SQRT, p:mkP({a:2, b:-1, c:-5, d:-1}) }
+        { expression:"x²",  fn:F_SQ,   p:mkP({a:-1, c:-3}), hint:HINTS_E2[0] },
+        { expression:"|x|", fn:F_ABS,  p:mkP({a:-2, d:3}), hint:HINTS_E2[1] },
+        { expression:"√x",  fn:F_SQRT, p:mkP({a:-1, c:-4}), hint:HINTS_E2[2] },
+        { expression:"1/x", fn:F_INV,  p:mkP({a:-2, c:3, d:1}), hint:HINTS_E2[3] },
+        { expression:"∛x",  fn:F_CBRT, p:mkP({a:3, c:-1, d:-2}), hint:HINTS_E2[4] },
+        { expression:"x²",  fn:F_SQ,   p:mkP({b:2, c:-1, d:-4}), hint:HINTS_E2[5] },
+        { expression:"x³",  fn:F_CUBE, p:mkP({abs:true, a:0.5, c:2, d:-1}), hint:HINTS_E2[6] },
+        { expression:"√x",  fn:F_SQRT, p:mkP({a:2, b:-1, c:4, d:1}), hint:HINTS_E2[7] },
+        { expression:"1/x", fn:F_INV,  p:mkP({abs:true, a:-1, c:-2, d:3}), hint:HINTS_E2[8] },
+        { expression:"x",   fn:F_ID,   p:mkP({abs:true, a:-2, c:-3, d:4}), hint:HINTS_E2[9] }
       ]
     }
   ];
+
+  // ordre des défis d'une partie : tirage au sort à chaque entrée dans une salle
+  function cur() { return room().challenges[order[challengeIndex]]; }
+  function curId() { return order[challengeIndex]; }
+  function newOrder() {
+    var list = room().challenges, n = list.length, idx = [], tries, cand = [], good, k, t, groups, keys;
+    for (k = 0; k < n; k++) idx.push(k);
+    for (tries = 0; tries < 80; tries++) {
+      if (room().tiered) {
+        // tirage par paliers : du moins de manipulations au plus de manipulations, au hasard dans chaque palier
+        groups = {};
+        keys = [];
+        for (k = 0; k < n; k++) {
+          t = countManips(list[k].p);
+          if (!groups[t]) { groups[t] = []; keys.push(t); }
+          groups[t].push(k);
+        }
+        keys.sort(function (a, b) { return a - b; });
+        cand = [];
+        for (k = 0; k < keys.length; k++) cand = cand.concat(shuffle(groups[keys[k]]));
+      } else {
+        cand = shuffle(idx);
+      }
+      good = true;
+      // évite deux fois la même fonction de départ de suite
+      for (k = 1; k < n; k++) { if (list[cand[k]].expression === list[cand[k - 1]].expression) good = false; }
+      if (good) break;
+    }
+    order = cand;
+  }
 
   function room() { return rooms[roomIndex]; }
 
@@ -1352,7 +1564,7 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function updateGraph() {
-    var challenge = room().challenges[challengeIndex];
+    var challenge = cur();
     if (room().mode === "identify") { updateIdentifyGraph(challenge); return; }
     if (room().mode === "expert") { updateExpertGraph(challenge); return; }
     byId("targetCurve").setAttribute("d", makePath(challenge.fn, challenge.target));
@@ -1377,7 +1589,7 @@ button:disabled { opacity:.65; cursor:default; }
   function renderHint() {
     var list, lines = [], k;
     if (!room().hasHints) return;
-    list = room().hintList(room().challenges[challengeIndex]);
+    list = (stage === "func") ? [FUNC_HINT_1, FUNC_HINTS2[cur().expression]] : room().hintList(cur());
     for (k = 0; k < hintLevel; k++) lines.push("Indice " + (k + 1) + " : " + list[k]);
     byId("hintBox").style.display = hintLevel ? "block" : "none";
     byId("hintBox").textContent = lines.join("\n");
@@ -1387,15 +1599,17 @@ button:disabled { opacity:.65; cursor:default; }
 
   function layoutControls() {
     var r = room(), isToggle = (r.mode === "toggle"), isIdentify = (r.mode === "identify"), isExpert = (r.mode === "expert");
-    var isTry = isIdentify || isExpert, inMcq = (stage === "mcq");
-    byId("kSlider").style.display = (isToggle || isTry || inMcq) ? "none" : "";
-    byId("rangeEnds").style.display = (isToggle || isTry || inMcq) ? "none" : "";
-    byId("valueArea").style.display = (isTry || inMcq) ? "none" : "";
-    byId("toggleArea").style.display = (isToggle && !inMcq) ? "flex" : "none";
-    byId("identifyArea").style.display = isIdentify ? "flex" : "none";
-    byId("expertArea").style.display = isExpert ? "flex" : "none";
+    var isTry = isIdentify || isExpert, inMcq = (stage === "mcq"), inFunc = (stage === "func"), hide = inMcq || inFunc;
+    byId("kSlider").style.display = (isToggle || isTry || hide) ? "none" : "";
+    byId("rangeEnds").style.display = (isToggle || isTry || hide) ? "none" : "";
+    byId("valueArea").style.display = (isTry || hide) ? "none" : "";
+    byId("toggleArea").style.display = (isToggle && !hide) ? "flex" : "none";
+    byId("identifyArea").style.display = (isIdentify && !hide) ? "flex" : "none";
+    byId("expertArea").style.display = (isExpert && !hide) ? "flex" : "none";
+    byId("funcArea").style.display = inFunc ? "flex" : "none";
     byId("mcqArea").style.display = inMcq ? "flex" : "none";
     byId("instructionText").style.display = inMcq ? "none" : "";
+    byId("instructionText").textContent = inFunc ? FUNC_INSTRUCTION : r.instruction;
   }
 
   function loadChallenge(index) {
@@ -1403,15 +1617,16 @@ button:disabled { opacity:.65; cursor:default; }
     hintLevel = 0;
     currentK = room().initial;
     advancing = false;
-    stage = "graph";
+    stage = room().funcStep ? "func" : "graph";
+    resetFunc();
     mcqChoices = [];
     mcqSelected = -1;
     byId("mcqOptions").innerHTML = "";
-    var challenge = room().challenges[index];
+    var challenge = room().challenges[order[index]];
 
     byId("challengeNumber").textContent = "DÉFI " + (index + 1) + " / " + room().challenges.length +
       (room().mode === "expert" ? " · " + countManips(challenge.p) + (countManips(challenge.p) > 1 ? " MANIPULATIONS" : " MANIPULATION") : "");
-    byId("functionName").textContent = "Fonction de départ : f(x) = " + challenge.expression;
+    byId("functionName").textContent = "Fonction de départ : f(x) = " + (stage === "func" ? "?" : challenge.expression);
     if (room().mode === "slider") applySliderRange(challenge);
     if (room().mode === "identify") resetIdentify();
     if (room().mode === "expert") resetExpert();
@@ -1421,13 +1636,14 @@ button:disabled { opacity:.65; cursor:default; }
     byId("signSwitch").disabled = false;
     byId("signSwitch").setAttribute("aria-checked", currentK === room().onState ? "true" : "false");
     byId("validateButton").disabled = false;
-    byId("validateButton").textContent = "Valider";
+    byId("validateButton").textContent = (stage === "func") ? "Valider la fonction" : "Valider";
     byId("feedback").textContent = "";
     byId("feedback").style.color = "#9a5c20";
     byId("hintBox").style.display = "none";
     byId("hintButton").disabled = false;
     renderHint();
     updateGraph();
+    if (stage === "func") byId("formula").textContent = "f(x) = ?";
     startWait();
   }
 
@@ -1466,11 +1682,11 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   var DOOR_BLOCKS = [
-    { cls: "dep", title: "DÉPLACEMENTS", sub: "sans déformation", rooms: [0, 1] },
-    { cls: "sym", title: "SYMÉTRIES", sub: "par rapport à un axe", rooms: [2, 3] },
-    { cls: "abs", title: "VALEUR ABSOLUE", sub: "à part", rooms: [4] },
-    { cls: "def", title: "DÉFORMATIONS", sub: "étirement ou compression", rooms: [5, 6] },
-    { cls: "neu", title: "CONSOLIDATION ET EXPERT", sub: "pour tout mélanger", rooms: [7, 8], wide: true }
+    { cls: "dep", title: "DÉPLACEMENT SANS DÉFORMATION", sub: "Translation verticale ou horizontale", rooms: [0, 1], reveal: "done" },
+    { cls: "sym", title: "SYMÉTRIE PAR RAPPORT À UN DES AXES", sub: "Symétrie orthogonale d’axe x ou y", rooms: [2, 3], reveal: "done" },
+    { cls: "abs", title: "VALEUR ABSOLUE", sub: "", rooms: [4], reveal: "done" },
+    { cls: "def", title: "DÉFORMATIONS : COMPRESSION OU ÉTIREMENT", sub: "Vertical ou horizontal", rooms: [5, 6], reveal: "done" },
+    { cls: "neu", title: "EXERCICES", sub: "", rooms: [7, 8, 9, 10], wide: true, reveal: "unlock" }
   ];
 
   function makeDoorCell(n) {
@@ -1504,18 +1720,32 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function renderDoors() {
-    var grid = byId("doorGrid"), all = true, unread = -1, n, g, block, head, row, k;
+    var grid = byId("doorGrid"), all = true, unread = -1, n, g, block, head, row, k, rs, anyOpen, allDone, titled, cls, b;
     grid.innerHTML = "";
     for (g = 0; g < DOOR_BLOCKS.length; g++) {
+      b = DOOR_BLOCKS[g];
+      rs = b.rooms;
+      anyOpen = false;
+      allDone = true;
+      for (k = 0; k < rs.length; k++) {
+        if (isUnlocked(rs[k])) anyOpen = true;
+        if (!isDone(rs[k])) allDone = false;
+      }
+      // le titre est une récompense : il apparaît quand toutes les salles du bloc sont validées
+      // (pour le dernier bloc : dès que sa première salle est débloquée)
+      titled = teacher || (b.reveal === "unlock" ? anyOpen : allDone);
+      cls = "door-block f-" + b.cls + (b.wide ? " wide" : "") + (anyOpen ? "" : " locked") + (anyOpen && !titled ? " untitled" : "");
       block = document.createElement("div");
-      block.className = "door-block f-" + DOOR_BLOCKS[g].cls + (DOOR_BLOCKS[g].wide ? " wide" : "");
+      block.className = cls;
       head = document.createElement("div");
       head.className = "door-head";
-      head.innerHTML = "<strong>" + DOOR_BLOCKS[g].title + "</strong><span>" + DOOR_BLOCKS[g].sub + "</span>";
+      head.innerHTML = titled
+        ? "<strong>" + b.title + "</strong>" + (b.sub ? "<span>" + b.sub + "</span>" : "")
+        : SMALL_LOCKED + "<span>" + (anyOpen ? "Titre à découvrir" : "Verrouillé") + "</span>";
       row = document.createElement("div");
       row.className = "door-row";
-      for (k = 0; k < DOOR_BLOCKS[g].rooms.length; k++) {
-        n = DOOR_BLOCKS[g].rooms[k];
+      for (k = 0; k < rs.length; k++) {
+        n = rs[k];
         if (!isDone(n)) all = false;
         if (n < DISCOVERY && isDone(n) && !teacher && !isRead(n) && unread === -1) unread = n;
         row.appendChild(makeDoorCell(n));
@@ -1540,7 +1770,7 @@ button:disabled { opacity:.65; cursor:default; }
         rows.push({ n: n, st: st });
         tot.att += st.att; tot.fail += st.fail; tot.mq += st.mq; tot.first += st.first; tot.hint += st.hint; tot.solved += st.solved; tot.total += st.total;
         if (rooms[n].hasHints) withHints = true;
-        if (rooms[n].mcq) withMcq = true;
+        if (rooms[n].mcq || rooms[n].funcStep) withMcq = true;
       }
     }
     if (!rows.length) { byId("carnet").style.display = "none"; return; }
@@ -1555,7 +1785,7 @@ button:disabled { opacity:.65; cursor:default; }
       html += "<tr><td>" + (done ? '<span class="ok">✓</span> ' : "") + (r.n + 1) + " · " + DOOR_LABELS[r.n] + "</td>" +
         "<td>" + r.st.solved + "/" + r.st.total + "</td><td>" + r.st.att + "</td>" +
         '<td class="' + (r.st.fail ? "bad" : "") + '">' + r.st.fail + "</td>" +
-        (withMcq ? '<td class="' + (r.st.mq ? "bad" : "") + '">' + (rooms[r.n].mcq ? r.st.mq : "–") + "</td>" : "") +
+        (withMcq ? '<td class="' + (r.st.mq ? "bad" : "") + '">' + ((rooms[r.n].mcq || rooms[r.n].funcStep) ? r.st.mq : "–") + "</td>" : "") +
         "<td>" + r.st.first + "/" + r.st.total + "</td>" +
         (withHints ? "<td>" + (rooms[r.n].hasHints ? r.st.hint : "–") + "</td>" : "") + "</tr>";
     });
@@ -1569,10 +1799,12 @@ button:disabled { opacity:.65; cursor:default; }
     var hasName = !!(name && name.length);
     byId("nameForm").style.display = hasName ? "none" : "block";
     byId("homeContent").style.display = hasName ? "block" : "none";
-    byId("profBanner").textContent = teacher ? "Mode prof : toutes les salles et fiches sont ouvertes (la progression n’est pas enregistrée)." : "";
+    byId("profBanner").textContent = teacher ? "Mode professeur : toutes les salles et fiches sont ouvertes (la progression n’est pas enregistrée)." : "";
+    byId("teacherButton").textContent = teacherCode ? "Quitter le mode professeur" : "Professeur";
     byId("resetConfirm").style.display = "none";
+    byId("teacherPanel").style.display = "none";
     if (hasName) {
-      byId("homeGreeting").textContent = "Bonjour " + name + ", bienvenue dans le Laboratoire des transformations !";
+      byId("homeHello").textContent = "Bonjour " + name + ",";
       renderDoors();
       renderCarnet();
     }
@@ -1652,6 +1884,7 @@ button:disabled { opacity:.65; cursor:default; }
     byId("challengeScreen").style.display = "grid";
     applyRoomHeader(false);
     updateNav();
+    newOrder();
     loadChallenge(0);
   }
 
@@ -1726,7 +1959,7 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function validateMcq() {
-    var challenge = room().challenges[challengeIndex], list = mcqButtons(), i = mcqSelected;
+    var challenge = cur(), list = mcqButtons(), i = mcqSelected;
     if (i < 0) {
       byId("feedback").style.color = "#9a5c20";
       byId("feedback").textContent = "Choisis d’abord une proposition.";
@@ -1786,15 +2019,78 @@ button:disabled { opacity:.65; cursor:default; }
     }
   }
 
+  function funcButtons() { return document.querySelectorAll(".func-btn"); }
+
+  function resetFunc() {
+    var list = funcButtons(), i;
+    funcSelected = null;
+    for (i = 0; i < list.length; i++) {
+      list[i].className = "func-btn";
+      list[i].disabled = false;
+      list[i].setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function recordFunc(correct) {
+    if (correct || !recording()) return;
+    var o = loadStats(roomIndex);
+    o.mq++;
+    if (!o.ok[curId()]) o.q[curId()] = (o.q[curId()] || 0) + 1;
+    saveStats(roomIndex, o);
+  }
+
+  function selectFunc(label) {
+    var list = funcButtons(), i;
+    if (advancing || stage !== "func") return;
+    funcSelected = label;
+    for (i = 0; i < list.length; i++) list[i].setAttribute("aria-pressed", String(list[i].getAttribute("data-f") === label));
+    byId("feedback").textContent = "";
+  }
+
+  function validateFunc() {
+    var ch = cur(), list = funcButtons(), i;
+    if (funcSelected === null) {
+      byId("feedback").style.color = "#9a5c20";
+      byId("feedback").textContent = "Choisis d’abord une fonction.";
+      return;
+    }
+    if (funcSelected === ch.expression) {
+      stage = "graph";
+      funcSelected = null;
+      hintLevel = 0;
+      byId("functionName").textContent = "Fonction de départ : f(x) = " + ch.expression;
+      layoutControls();
+      byId("validateButton").textContent = "Valider";
+      byId("hintBox").style.display = "none";
+      renderHint();
+      byId("feedback").style.color = "#16865b";
+      byId("feedback").textContent = "Bravo, c’est la bonne fonction ! Choisis maintenant la ou les transformations.";
+      updateGraph();
+    } else {
+      recordFunc(false);
+      for (i = 0; i < list.length; i++) {
+        if (list[i].getAttribute("data-f") === funcSelected) {
+          list[i].className = "func-btn wrong";
+          list[i].disabled = true;
+          list[i].setAttribute("aria-pressed", "false");
+        }
+      }
+      funcSelected = null;
+      byId("feedback").style.color = "#9a5c20";
+      byId("feedback").textContent = "Ce n’est pas la bonne fonction. Observe encore la forme de la trace grise, puis choisis une autre fonction.";
+    }
+  }
+
   function validate() {
     if (advancing) return;
     if (stage === "mcq") { validateMcq(); return; }
+    if (stage === "func") { validateFunc(); return; }
     if (waitLeft() > 0) {
       byId("feedback").style.color = "#9a5c20";
       byId("feedback").textContent = "Prends encore un instant pour bien lire la consigne et observer les courbes (" + waitLeft() + " s).";
       return;
     }
-    var r = room(), challenge = r.challenges[challengeIndex], correct, hasMcq;
+    var r = room(), challenge = cur(), correct, hasMcq;
     var isTry = (r.mode === "identify" || r.mode === "expert");
     if (r.mode === "identify") {
       correct = checkIdentify(challenge);
@@ -1872,6 +2168,13 @@ button:disabled { opacity:.65; cursor:default; }
     }
   }());
 
+  (function () {
+    var list = document.querySelectorAll(".func-btn"), i;
+    for (i = 0; i < list.length; i++) {
+      list[i].addEventListener("click", function () { selectFunc(this.getAttribute("data-f")); });
+    }
+  }());
+
   byId("validateButton").addEventListener("click", validate);
 
   byId("nextButton").addEventListener("click", function () {
@@ -1889,6 +2192,7 @@ button:disabled { opacity:.65; cursor:default; }
     byId("challengeScreen").style.display = "grid";
     applyRoomHeader(true);
     updateNav();
+    newOrder();
     loadChallenge(0);
     byId("feedback").style.color = "#16865b";
     byId("feedback").textContent = "Salle " + (roomIndex + 1) + " déjà réussie. Tu peux revoir les défis.";
@@ -1934,7 +2238,37 @@ button:disabled { opacity:.65; cursor:default; }
     showHome();
   }
 
-  byId("resetButton").addEventListener("click", function () { byId("resetConfirm").style.display = "flex"; });
+  function submitTeacherCode() {
+    if (String(byId("teacherInput").value).replace(/\s+/g, "") === TEACHER_CODE) {
+      teacherCode = true;
+      updateTeacher();
+      byId("teacherInput").value = "";
+      byId("teacherMsg").textContent = "";
+      renderHome();
+    } else {
+      byId("teacherMsg").textContent = "Code incorrect.";
+      byId("teacherInput").value = "";
+    }
+  }
+
+  byId("teacherButton").addEventListener("click", function () {
+    if (teacherCode) {
+      teacherCode = false;
+      updateTeacher();
+      renderHome();
+      return;
+    }
+    byId("resetConfirm").style.display = "none";
+    byId("teacherMsg").textContent = "";
+    byId("teacherInput").value = "";
+    byId("teacherPanel").style.display = "flex";
+    try { byId("teacherInput").focus(); } catch (e) { /* le focus est facultatif */ }
+  });
+  byId("teacherYes").addEventListener("click", submitTeacherCode);
+  byId("teacherNo").addEventListener("click", function () { byId("teacherPanel").style.display = "none"; });
+  byId("teacherInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitTeacherCode(); });
+
+  byId("resetButton").addEventListener("click", function () { byId("teacherPanel").style.display = "none"; byId("resetConfirm").style.display = "flex"; });
   byId("resetNo").addEventListener("click", function () { byId("resetConfirm").style.display = "none"; });
   byId("resetYes").addEventListener("click", resetAll);
 
