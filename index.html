@@ -275,10 +275,11 @@ button:disabled { opacity:.65; cursor:default; }
             <button id="changeNameButton" class="link-button" type="button">Changer de prénom</button>
             <button id="resetButton" class="link-button" type="button">Réinitialiser l’application</button>
             <button id="teacherButton" class="link-button" type="button">Professeur</button>
+            <button id="studentButton" class="link-button" type="button">Élèves</button>
           </div>
         </div>
         <div class="reset-confirm" id="teacherPanel" style="display:none">
-          <span>Code professeur :</span>
+          <span id="codeLabel">Code professeur :</span>
           <div class="reset-actions">
             <input id="teacherInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Code" aria-label="Code professeur">
             <button id="teacherYes" class="secondary-button" type="button">Valider</button>
@@ -464,7 +465,11 @@ button:disabled { opacity:.65; cursor:default; }
   var teacher = false;
   var teacherHash = false;
   var teacherCode = false;
-  var TEACHER_CODE = "1234";
+  var TEACHER_CODE = "4321";
+  var STUDENT_CODE = "1234";
+  var ACCESS_KEY = "laboratoire_acces_eleves";
+  var studentAccess = false;
+  var codeMode = "teacher";
   var memStore = {};
   var NAME_KEY = "laboratoire_prenom";
   var DOOR_LABELS = ["f(x) + k", "f(x + k)", "−f(x)", "f(−x)", "|f(x)|", "k · f(x)", "f(k · x)", "Consolidation 1", "Consolidation 2", "Expert 1", "Expert 2"];
@@ -535,7 +540,7 @@ button:disabled { opacity:.65; cursor:default; }
     return { att: o.att, fail: o.fail, mq: o.mq, hint: o.hint, solved: solved, first: first, total: total };
   }
   function readKey(i) { return "laboratoire_lue_salle" + rooms[i].key; }
-  function isRead(i) { return i >= DISCOVERY || storeGet(readKey(i)) === "true"; }
+  function isRead(i) { return i >= DISCOVERY || studentAccess || storeGet(readKey(i)) === "true"; }
   function markRead(i) { if (!teacher && i < DISCOVERY) storeSet(readKey(i), "true"); }
   function clearTimer() {
     if (timerHandle !== null) { window.clearInterval(timerHandle); timerHandle = null; }
@@ -595,7 +600,8 @@ button:disabled { opacity:.65; cursor:default; }
     timerHandle = window.setInterval(tickRead, 250);
   }
   function isDone(i) { return storeGet(rooms[i].storageKey) === "true"; }
-  function isUnlocked(i) { return teacher || i === 0 || isDone(i) || (isDone(i - 1) && isRead(i - 1)); }
+  function prereqMet(j) { return (studentAccess && j < DISCOVERY) || (isDone(j) && isRead(j)); }
+  function isUnlocked(i) { return teacher || i === 0 || isDone(i) || (studentAccess && i < DISCOVERY) || prereqMet(i - 1); }
   function markDone(i) { if (!teacher) storeSet(rooms[i].storageKey, "true"); }
   function updateTeacher() { teacher = teacherHash || teacherCode; }
   function checkTeacher() { teacherHash = (window.location.hash === "#prof"); updateTeacher(); }
@@ -1704,7 +1710,7 @@ button:disabled { opacity:.65; cursor:default; }
     b.addEventListener("click", function () { goToRoom(parseInt(this.getAttribute("data-room"), 10)); });
     cell.appendChild(b);
     if (n < DISCOVERY) {
-      ficheOpen = done || teacher;
+      ficheOpen = done || teacher || studentAccess;
       toRead = ficheOpen && !teacher && !isRead(n);
       f = document.createElement("button");
       f.type = "button";
@@ -1733,7 +1739,7 @@ button:disabled { opacity:.65; cursor:default; }
       }
       // le titre est une récompense : il apparaît quand toutes les salles du bloc sont validées
       // (pour le dernier bloc : dès que sa première salle est débloquée)
-      titled = teacher || (b.reveal === "unlock" ? anyOpen : allDone);
+      titled = teacher || (b.reveal === "unlock" ? anyOpen : (allDone || studentAccess));
       cls = "door-block f-" + b.cls + (b.wide ? " wide" : "") + (anyOpen ? "" : " locked") + (anyOpen && !titled ? " untitled" : "");
       block = document.createElement("div");
       block.className = cls;
@@ -1799,7 +1805,8 @@ button:disabled { opacity:.65; cursor:default; }
     var hasName = !!(name && name.length);
     byId("nameForm").style.display = hasName ? "none" : "block";
     byId("homeContent").style.display = hasName ? "block" : "none";
-    byId("profBanner").textContent = teacher ? "Mode professeur : toutes les salles et fiches sont ouvertes (la progression n’est pas enregistrée)." : "";
+    byId("profBanner").textContent = teacher ? "Mode professeur : toutes les salles et fiches sont ouvertes (la progression n’est pas enregistrée)." : (studentAccess ? "Accès élèves activé : les salles et fiches 1 à 7 sont ouvertes." : "");
+    byId("studentButton").textContent = studentAccess ? "Retirer l’accès élèves" : "Élèves";
     byId("teacherButton").textContent = teacherCode ? "Quitter le mode professeur" : "Professeur";
     byId("resetConfirm").style.display = "none";
     byId("teacherPanel").style.display = "none";
@@ -1848,7 +1855,7 @@ button:disabled { opacity:.65; cursor:default; }
   }
 
   function showFiche(i) {
-    if (!(teacher || isDone(i))) return;
+    if (!(teacher || studentAccess || isDone(i))) return;
     clearTimer();
     sessionId++;
     advancing = false;
@@ -2227,7 +2234,8 @@ button:disabled { opacity:.65; cursor:default; }
     if (e.key === "Enter") saveName();
   });
   function resetAll() {
-    var keys = [NAME_KEY], n;
+    var keys = [NAME_KEY, ACCESS_KEY], n;
+    studentAccess = false;
     for (n = 0; n < rooms.length; n++) { keys.push(rooms[n].storageKey); keys.push(statsKey(n)); keys.push(readKey(n)); }
     memStore = {};
     for (n = 0; n < keys.length; n++) {
@@ -2238,17 +2246,33 @@ button:disabled { opacity:.65; cursor:default; }
     showHome();
   }
 
-  function submitTeacherCode() {
-    if (String(byId("teacherInput").value).replace(/\s+/g, "") === TEACHER_CODE) {
+  function openCodePanel(mode) {
+    codeMode = mode;
+    byId("codeLabel").textContent = (mode === "student") ? "Code élèves :" : "Code professeur :";
+    byId("teacherInput").setAttribute("aria-label", (mode === "student") ? "Code élèves" : "Code professeur");
+    byId("resetConfirm").style.display = "none";
+    byId("teacherMsg").textContent = "";
+    byId("teacherInput").value = "";
+    byId("teacherPanel").style.display = "flex";
+    try { byId("teacherInput").focus(); } catch (e) { /* le focus est facultatif */ }
+  }
+
+  function submitCode() {
+    var v = String(byId("teacherInput").value).replace(/\s+/g, "");
+    if (codeMode === "teacher" && v === TEACHER_CODE) {
       teacherCode = true;
       updateTeacher();
-      byId("teacherInput").value = "";
-      byId("teacherMsg").textContent = "";
-      renderHome();
+    } else if (codeMode === "student" && v === STUDENT_CODE) {
+      studentAccess = true;
+      storeSet(ACCESS_KEY, "true");
     } else {
       byId("teacherMsg").textContent = "Code incorrect.";
       byId("teacherInput").value = "";
+      return;
     }
+    byId("teacherInput").value = "";
+    byId("teacherMsg").textContent = "";
+    renderHome();
   }
 
   byId("teacherButton").addEventListener("click", function () {
@@ -2258,15 +2282,20 @@ button:disabled { opacity:.65; cursor:default; }
       renderHome();
       return;
     }
-    byId("resetConfirm").style.display = "none";
-    byId("teacherMsg").textContent = "";
-    byId("teacherInput").value = "";
-    byId("teacherPanel").style.display = "flex";
-    try { byId("teacherInput").focus(); } catch (e) { /* le focus est facultatif */ }
+    openCodePanel("teacher");
   });
-  byId("teacherYes").addEventListener("click", submitTeacherCode);
+  byId("studentButton").addEventListener("click", function () {
+    if (studentAccess) {
+      studentAccess = false;
+      storeSet(ACCESS_KEY, "false");
+      renderHome();
+      return;
+    }
+    openCodePanel("student");
+  });
+  byId("teacherYes").addEventListener("click", submitCode);
   byId("teacherNo").addEventListener("click", function () { byId("teacherPanel").style.display = "none"; });
-  byId("teacherInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitTeacherCode(); });
+  byId("teacherInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitCode(); });
 
   byId("resetButton").addEventListener("click", function () { byId("teacherPanel").style.display = "none"; byId("resetConfirm").style.display = "flex"; });
   byId("resetNo").addEventListener("click", function () { byId("resetConfirm").style.display = "none"; });
@@ -2286,6 +2315,7 @@ button:disabled { opacity:.65; cursor:default; }
   });
 
   drawGrid();
+  studentAccess = (storeGet(ACCESS_KEY) === "true");
   checkTeacher();
   showHome();
 }());
